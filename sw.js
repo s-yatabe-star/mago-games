@@ -1,7 +1,7 @@
 /* まごのゲーム：一度ひらけば、ネットがなくても遊べるようにする */
-const V = 'mago-v5';                    /* ゲームを直したら数字を上げる */
+const V = 'mago-v6';                    /* ゲームを直したら数字を上げる */
 const GAMES = ['miru-town/', 'yumeiro/', 'dinowrecker/', 'bakuretsu/']; /* ゲームを足したらここに追加 */
-const CORE = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', ...GAMES];
+const CORE = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'quit.js', ...GAMES];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));

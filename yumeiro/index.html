@@ -95,9 +95,10 @@ svg{display:block}
 <style>
 #draw .ui{position:absolute;top:0;right:0;bottom:0;left:0;padding:8px;display:grid;justify-content:center;align-content:space-evenly;justify-items:center;align-items:center;gap:8px;
  --p:min(calc(100vw - 38px),calc(var(--vh) - 304px));
- grid-template-columns:auto auto auto 1fr auto;grid-template-areas:"back undo clr . done" "pap pap pap pap pap" "opt opt opt opt opt" "col col col col col" "tls tls tls tls tls"}
+ grid-template-columns:auto auto auto 1fr auto;grid-template-areas:"back undo clr q done" "pap pap pap pap pap" "opt opt opt opt opt" "col col col col col" "tls tls tls tls tls"}
 .side{display:contents}
 #back{grid-area:back}#undo{grid-area:undo}#clr{grid-area:clr}#done{grid-area:done}#tools{grid-area:tls}#opt{grid-area:opt}#cols{grid-area:col}
+.quitS{grid-area:q}#draw .quitS .pill,#draw .side .pill:not(#done){padding:0 9px;min-width:48px}#pick .quitB{order:1}#pick #meet,#world #tidy{order:2;margin-left:auto}#world .quitB{order:1}#pick .bar,#world .bar{justify-content:flex-start}
 #done{min-width:max-content;justify-self:end}#back{justify-self:start}#undo:disabled{opacity:.45}
 #pap{grid-area:pap;position:relative;width:var(--p);height:var(--p);border-radius:34px;background:#fff;box-shadow:0 0 0 7px #fff,0 0 0 11px var(--rim),0 10px 0 9px var(--sh);touch-action:none;cursor:crosshair}
 .sea{--rim:#8fcdf5}.zoo{--rim:#ffadcb}.park{--rim:#c9b4f2}.sweets{--rim:#f7a8c4}
@@ -134,7 +135,7 @@ svg{display:block}
   <div class="ui">
     <div class="side"><button class="pill" id="back" aria-label="もどる" data-i="back"></button><div id="tools"></div><div id="opt"></div></div>
     <div id="pap"><canvas id="paint" width="1024" height="1024"></canvas><canvas id="line" width="1024" height="1024"></canvas></div>
-    <div class="side"><div class="two"><button class="pill" id="undo" aria-label="ひとつ もどす" data-i="undo"></button><button class="pill" id="clr" aria-label="ぜんぶ けす" data-i="trash"></button></div><div id="cols"></div><button class="pill go" id="done">できた！</button></div>
+    <div class="side"><div class="two"><button class="pill" id="undo" aria-label="ひとつ もどす" data-i="undo"></button><button class="pill" id="clr" aria-label="ぜんぶ けす" data-i="trash"></button><span class="quitS"></span></div><div id="cols"></div><button class="pill go" id="done">できた！</button></div>
   </div>
 </section>
 
@@ -439,6 +440,7 @@ $('snd').onclick=()=>{sound=!sound;sIcon();sound?say('おとが でるよ'):hush
 
 /* ───────── こえの あんない（字が読めなくても、おすと なにが できるか しゃべる） ───────── */
 const syn=window.speechSynthesis;let utt;
+window.quitSay=t=>say(t);
 const hush=()=>{try{syn?.cancel()}catch{}};
 const say=t=>{if(!sound||!syn||!t)return;try{if(syn.speaking||syn.pending)syn.cancel();utt=new SpeechSynthesisUtterance(t);utt.lang='ja-JP';const v=syn.getVoices().find(v=>/^ja/i.test(v.lang));if(v)utt.voice=v;utt.rate=.95;utt.pitch=1.2;syn.speak(utt)}catch{}};
 try{syn?.getVoices()}catch{}
@@ -584,6 +586,7 @@ $('photo').onclick=()=>last?.toBlob(async b=>{try{await dl.save({filename:'oekak
 $('nojs').remove();
 }
 </script>
+<script src="../quit.js" data-in="#pick .bar,#world .bar,#draw .quitS" data-cls="pill"></script>
 <script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}})}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}))</script>
 </body>

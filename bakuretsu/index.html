@@ -48,7 +48,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 <style>
 #sel{display:grid;grid-template-rows:auto 1fr auto;padding:12px 12px max(14px,calc(2*var(--vh)))}
-#sel h2{margin:0 56px 0 4px;font-size:clamp(20px,5.500vmin,34px);transform:skewX(-9deg);text-shadow:0 3px 0 var(--red)}
+#sel h2{margin:2px 56px 0 58px;font-size:clamp(20px,5.500vmin,34px);transform:skewX(-9deg);text-shadow:0 3px 0 var(--red)}
 #info{min-width:236px;align-self:end;justify-self:start;max-width:min(370px,calc(94*var(--vw)));background:#1a0408c4;padding:10px 16px 12px;margin-bottom:10px;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}
 #info b{font-size:32px;line-height:1.1;display:block}#info p{margin:2px 0 6px;font-size:15px}
 .st{display:grid;grid-template-columns:5.2em 1fr;gap:3px 8px;font-size:13px;align-items:center}.st i{display:block;height:9px;background:var(--yel);transform:skewX(-20deg)}
@@ -64,7 +64,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .lowh #info{padding:6px 14px 8px;margin-bottom:6px}.lowh #info b{font-size:24px}.lowh #info p{display:none}.lowh .btn{min-height:48px;padding:0 18px}.lowh #lv button{min-height:46px;padding:0 11px}.lowh .ch span{font-size:13px;line-height:1.25}
 </style>
 <section id="sel" class="scr" hidden>
-  <h2 class="d">だれで たたかう？</h2>
+  <span id="selQ"></span><h2 class="d">だれで たたかう？</h2>
   <div id="info"></div>
   <div id="bot"><div id="pickrow"></div><div class="r"><div id="lv"><button data-l="0">よわい</button><button data-l="1">ふつう</button><button data-l="2">つよい</button></div><button class="btn y d" id="fight"><span>けってい！</span></button></div></div>
 </section>
@@ -94,7 +94,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #act svg{width:46%;height:46%}#act button.dn{filter:brightness(1.5);transform:scale(.93)}
 #bP{left:3%;bottom:0;background:#1f6fe0}#bK{right:3%;bottom:0;background:#128a4c}#bS{right:0;top:0;background:#e06a00}#bX{left:0;top:0;background:#4a4048;opacity:.8}
 #bX.on{background:var(--red);opacity:1;box-shadow:0 0 0 5px var(--yel);animation:pul .5s infinite alternate}#bS.cd{opacity:.45}
-#pau{position:fixed;top:62px;left:50%;margin-left:-23px;width:46px;height:34px;pointer-events:auto;background:#1a0408a6;font-size:0}#pau::after{content:"";display:block;margin:auto;width:12px;height:14px;border-inline:5px solid #fff}
+#mid{position:fixed;top:58px;left:0;right:0;display:flex;justify-content:center;gap:8px;pointer-events:none}#mid .quitB,#sel .quitB{pointer-events:auto;width:46px;height:42px;display:grid;place-items:center;background:#1a0408a6}#selQ{position:fixed;top:10px;left:10px}#sel .quitB{height:46px;border-radius:23px}
+#pau{width:46px;height:42px;pointer-events:auto;background:#1a0408a6;font-size:0}#pau::after{content:"";display:block;margin:auto;width:12px;height:14px;border-inline:5px solid #fff}
 .por #play #ann{height:62%}.por #ctl{height:38%;background:var(--deep);border-top:5px solid var(--red)}.por #stick{width:min(calc(43*var(--vw)),calc(34*var(--vh)));height:min(calc(43*var(--vw)),calc(34*var(--vh)));left:calc(3*var(--vw));bottom:auto;top:50%;transform:translateY(-50%)}.por #act{width:min(calc(50*var(--vw)),calc(36*var(--vh)));height:min(calc(48*var(--vw)),calc(34*var(--vh)));right:calc(2*var(--vw));bottom:auto;top:50%;transform:translateY(-50%)}.por #cut{top:36%}.por .nm{font-size:15px}
 #menu{position:fixed;z-index:20;top:0;right:0;bottom:0;left:0;background:#1a0408b8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;text-align:center;overflow:auto}
 #menu h2{margin:0;font-size:clamp(32px,10vmin,76px);line-height:1.05;transform:skewX(-9deg);text-shadow:0 4px 0 var(--red)}#menu p{margin:0;font-size:18px}
@@ -109,7 +110,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div id="tm" class="d">60</div>
     <div id="h1" class="r"><div class="hp"><u></u><i></i></div><div class="nm"><span class="d"></span><b class="pip"></b><b class="pip"></b></div><div class="gg"><i></i></div></div>
   </div>
-  <button id="pau" aria-label="ひとやすみ"></button>
+  <div id="mid"><button id="pau" aria-label="ひとやすみ"></button><span id="playQ"></span></div>
   <div id="combo" class="d"></div><div id="ann" class="d"></div><div id="cut" class="d" hidden></div>
   <div id="ctl"><div id="stick" class="hit" aria-label="うごく"><svg viewBox="0 0 100 100" fill="#fff"><path d="M50 5l9 13H41zM50 95l9-13H41zM5 50l13-9v18zM95 50l-13-9v18z"/></svg><div id="knob"></div></div>
   <div id="act"><button id="bX" aria-label="へんしん"></button><button id="bS" aria-label="ひっさつ"></button><button id="bP" aria-label="パンチ"></button><button id="bK" aria-label="キック"></button></div></div>
@@ -518,6 +519,8 @@ function over(){mus=0;const win=A.wins>E.wins;mode='over';if(win&&stage>=4){won[
  else{menu(`<h2 class="d">まけちゃった…</h2><p>もういちど いどむ？</p><div class="row">${BT('nx','もういちど','y')}${BT('again','キャラを えらぶ','k')}</div>`);say('負けちゃった。もう一度、挑戦する？')}}
 let champ=0;
 function pause(){if(mode!=='fight')return;paused=true;$('snd').hidden=false;fit();menu(`<h2 class="d">ひとやすみ</h2><div class="row">${BT('res','つづける','y')}${BT('hw','あそびかた','k')}${BT('again','やめる','k')}</div>`)}
+window.quitSay=t=>say(t);let qp=false;
+addEventListener('quitopen',()=>{qp=paused;paused=true;upS()});addEventListener('quitclose',()=>{paused=qp});
 const resume=()=>{paused=false;$('menu').hidden=true;$('snd').hidden=true;fit();upS()};$('pau').onclick=()=>{S.tap();pause();say('ひとやすみ')};
 const how=()=>{menu(`<div id="how"><div><b>うごく</b>ひだりの まるを うごかす。うえで ジャンプ、したで しゃがむ</div><div><b>ガード</b>あいてと はんたいに たおす</div><div><b>れんぞく わざ</b>パンチを 3かい、キックを 2かい つづけて おす</div><div><b>ひっさつ</b>ほしの ボタンで でる</div><div><b>へんしん</b>あおい ゲージが たまったら、ひかる ボタンを おす</div><div><b>ちょうひっさつ</b>へんしん ちゅうに もういちど おす</div><div><b>アッパー</b>したに たおして パンチ</div><div><b>あしばらい</b>したに たおして キック</div></div>${BT('cl','わかった！','y')}`);say('左の丸で動くよ。パンチとキックで攻撃。ゲージがたまったら、光るボタンで変身だ！')};
 $('howb').onclick=()=>{S.tap();how()};
@@ -589,6 +592,7 @@ cv.width=cv.height=320;faces();T=0;const gb=$('go');gb.disabled=false;gb.firstCh
 window.bk={step(n,q=1){paused=true;noai=q;while(n--)tick();noai=0;return[A.st,A.t,A.hp|0,E.st,E.hp|0,phase]},go(){phase='go';tk=0;ann('')},free(){paused=false},get s(){return{mode,phase,A,E,fs,cam,T}},set(f,o){Object.assign(f,o)},vs(p,e){pick=p;order=[e];stage=0;vs()},lv(n){lv=n},inp};
 }
 </script>
+<script src="../quit.js" data-in="#selQ,#playQ"></script>
 <script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}})}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}))</script>
 </body>

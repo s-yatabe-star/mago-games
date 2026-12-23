@@ -193,6 +193,7 @@ let jv=null;const ss=window.speechSynthesis;
 function voices(){try{jv=ss.getVoices().find(v=>/^ja/i.test(v.lang))||null}catch(e){}}
 if(ss){voices();try{ss.addEventListener('voiceschanged',voices)}catch(e){}}
 let ttsNS=null,dict=null,listening=false;
+window.quitSay=t=>speak(t,1.3);
 function speak(text,pitch){if(listening)stopListen();const t=text.replace(/〜/g,'ー');
  if(ss&&(jv||!ttsNS)){try{ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(jv)u.voice=jv;u.pitch=pitch;u.rate=.95;ss.speak(u);return}catch(e){}}
  if(ttsNS)ttsNS.speak(t,{language:'ja'}).catch(()=>{})}
@@ -318,6 +319,7 @@ const h=window.claude?.hot;
 if(h&&h.ready)h.ready(start);else start(h?.data??{});
 }
 </script>
+<script src="../quit.js" data-in="header" data-at="first" data-cls="hb"></script>
 <script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}})}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}))</script>
 </body>

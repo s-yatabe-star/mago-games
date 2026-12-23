@@ -955,7 +955,10 @@ addEventListener('resize',size);
 let last=0,running=true;
 function tick(dt){clockT+=dt;runAnims(dt);stepParts(dt);for(const f of TICKERS)f(dt);if(mode==='field')fieldUpdate(dt);else titleUpdate(dt)}
 function frame(ts){if(!running)return;const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;tick(dt);R.render(FS,fcam);requestAnimationFrame(frame)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){running=false;JOY.x=JOY.z=0}else if(!running){running=true;last=performance.now();requestAnimationFrame(frame)}});
+window.quitSay=t=>say(t);let quitting=false;
+addEventListener('quitopen',()=>{quitting=true;running=false;JOY.x=JOY.z=0;if(mode==='field')save()});
+addEventListener('quitclose',()=>{quitting=false;if(!running&&!document.hidden){running=true;last=performance.now();requestAnimationFrame(frame)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden||quitting){running=false;JOY.x=JOY.z=0}else if(!running){running=true;last=performance.now();requestAnimationFrame(frame)}});
 
 /* ================= start ================= */
 function startGame(state){S=state;buildMap();buildWorld();spawnAllM();placeBosses();initBosses();makeGao();if(S.mina)makeMinaF();else if(mina){FS.remove(mina.g);mina=null}
@@ -976,6 +979,7 @@ globalThis.__DW={get S(){return S},P,R,FS,fcam,startGame,tick,attackB,jumpB,tran
 }
 
 </script>
+<script src="../quit.js" data-in="#hud" data-cls="rb pan"></script>
 <script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}})}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}))</script>
 </body>
