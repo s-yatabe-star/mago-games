@@ -1,6 +1,6 @@
 /* まごのゲーム：一度ひらけば、ネットがなくても遊べるようにする */
-const V = 'mago-v2';                    /* ゲームを直したら数字を上げる */
-const GAMES = ['miru-town/', 'yumeiro/']; /* ゲームを足したらここに追加 */
+const V = 'mago-v3';                    /* ゲームを直したら数字を上げる */
+const GAMES = ['miru-town/', 'yumeiro/', 'dinowrecker/']; /* ゲームを足したらここに追加 */
 const CORE = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', ...GAMES];
 
 self.addEventListener('install', e => {
@@ -17,7 +17,8 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   const mine = u.origin === location.origin;
   const font = /^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
-  if (!mine && !font) return;
+  const lib = u.hostname === 'cdnjs.cloudflare.com'; /* three.js for the 3D games */
+  if (!mine && !font && !lib) return;
   e.respondWith(caches.open(V).then(async c => {
     const hit = await c.match(r, {ignoreSearch: mine});
     const net = fetch(r).then(res => {
