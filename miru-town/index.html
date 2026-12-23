@@ -2,7 +2,16 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1,maximum-scale=1,user-scalable=no">
+<style id="nozoom">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,canvas,[role=button]{touch-action:manipulation}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}</style>
+<script id="nozoom-js">/* 画面が大きくなったままにならないように：ピンチ・ダブルタップの拡大を止める */
+(function(){var d=document,stop=function(e){e.preventDefault()};
+['gesturestart','gesturechange','gestureend'].forEach(function(t){d.addEventListener(t,stop,{passive:false})});
+d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+d.addEventListener('dblclick',stop,{passive:false});
+var last=0;d.addEventListener('touchend',function(e){var n=Date.now(),t=e.target;if(n-last<350&&!(t.closest&&t.closest('input,textarea,select'))){e.preventDefault();var b=t.closest&&t.closest('button,a,[role=button]');if(b)b.click()}last=n},{passive:false});
+var vp=d.querySelector('meta[name=viewport]');function fix(){if(vp&&window.visualViewport&&visualViewport.scale>1.01){var c=vp.content;vp.content=c.replace(/maximum-scale=[^,]*/,'maximum-scale=1.0001');setTimeout(function(){vp.content=c},60)}}
+if(window.visualViewport)visualViewport.addEventListener('resize',fix);d.addEventListener('visibilitychange',fix)})();</script>
 <title>ミルちゃんのまち</title>
 <meta name="claude:search" content="ももいろうさぎのミルちゃんが主役の、小さな子ども向け町づくりゲームです。下のアイコンを選んで草原をタップすると、家・木・お花・おみせが置けて、じょうろで水をあげるとお花が咲き、木にくだものが実ります。家を建てるとくま・ねこ・ひつじなどの住人が引っ越してきて、タップすると声であいさつします。文字が読めなくても絵とタップだけで遊べる、やさしい色の箱庭・まちづくりシミュレーションです。">
 <link rel="preconnect" href="https://fonts.googleapis.com">

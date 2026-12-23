@@ -2,7 +2,16 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1,maximum-scale=1,user-scalable=no">
+<style id="nozoom">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,canvas,[role=button]{touch-action:manipulation}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}</style>
+<script id="nozoom-js">/* 画面が大きくなったままにならないように：ピンチ・ダブルタップの拡大を止める */
+(function(){var d=document,stop=function(e){e.preventDefault()};
+['gesturestart','gesturechange','gestureend'].forEach(function(t){d.addEventListener(t,stop,{passive:false})});
+d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+d.addEventListener('dblclick',stop,{passive:false});
+var last=0;d.addEventListener('touchend',function(e){var n=Date.now(),t=e.target;if(n-last<350&&!(t.closest&&t.closest('input,textarea,select'))){e.preventDefault();var b=t.closest&&t.closest('button,a,[role=button]');if(b)b.click()}last=n},{passive:false});
+var vp=d.querySelector('meta[name=viewport]');function fix(){if(vp&&window.visualViewport&&visualViewport.scale>1.01){var c=vp.content;vp.content=c.replace(/maximum-scale=[^,]*/,'maximum-scale=1.0001');setTimeout(function(){vp.content=c},60)}}
+if(window.visualViewport)visualViewport.addEventListener('resize',fix);d.addEventListener('visibilitychange',fix)})();</script>
 <title>ダイノレッカー</title>
 <meta name="claude:search" content="オリジナルの変身ヒーロー「ダイノレッカー」が主人公の3Dアクションゲーム。ブロックでできた世界をスティックで走り、ボタンでジャンプ・こうげき・へんしん。相棒の恐竜ガオと合体して変身、金色のオーラでパワーアップ、ボスを倒すと進化、剣づくり、恐竜バイクと空を飛ぶジェット、ブロックで橋をかける工作。小さな子にも分かるやさしい言葉で、ボタンは音声で読み上げ。3D action game for kids.">
 <style>
