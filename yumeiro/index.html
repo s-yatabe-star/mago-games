@@ -25,6 +25,7 @@ svg{display:block}
 .pill.go{background:var(--pink);color:#5b2346}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="まごのゲーム"><meta name="theme-color" content="#ffd3e6">
 </head>
 <body>
 
@@ -48,7 +49,7 @@ svg{display:block}
 <div id="nojs"><b>この画面ではゲームが動きません</b><br>ファイルのプレビューやアプリの中ではなく、リンクをSafariかChromeで開いてください。</div>
 <main id="home" class="scr">
   <header>
-    <div class="corner"><button class="pill" id="snd" aria-label="おとの オン・オフ"></button></div>
+    <div class="corner"><button class="pill" id="snd" aria-label="おとの オン・オフ"></button><a class="pill" href="../" aria-label="ゲーム いちらんへ" style="text-decoration:none"><svg viewBox="0 0 40 40" fill="none" stroke="#6a4a80" stroke-width="3.600" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3" fill="#ffd3e2"/><rect x="22" y="6" width="12" height="12" rx="3" fill="#b9e0fb"/><rect x="6" y="22" width="12" height="12" rx="3" fill="#fff1ae"/><rect x="22" y="22" width="12" height="12" rx="3" fill="#c4f0d3"/></svg></a></div>
     <h1>ゆめいろ<br>おえかきランド</h1>
   </header>
   <button class="half" id="toZoo" aria-label="どうぶつえんで あそぶ"><span class="sign big">どうぶつえん</span></button>
@@ -531,5 +532,6 @@ $('photo').onclick=()=>last?.toBlob(async b=>{try{await dl.save({filename:'oekak
 $('nojs').remove();
 }
 </script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}))</script>
 </body>
 </html>
