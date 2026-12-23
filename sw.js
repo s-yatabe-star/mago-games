@@ -1,6 +1,6 @@
 /* まごのゲーム：一度ひらけば、ネットがなくても遊べるようにする */
-const V = 'mago-v4';                    /* ゲームを直したら数字を上げる */
-const GAMES = ['miru-town/', 'yumeiro/', 'dinowrecker/']; /* ゲームを足したらここに追加 */
+const V = 'mago-v5';                    /* ゲームを直したら数字を上げる */
+const GAMES = ['miru-town/', 'yumeiro/', 'dinowrecker/', 'bakuretsu/']; /* ゲームを足したらここに追加 */
 const CORE = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', ...GAMES];
 
 self.addEventListener('install', e => {
