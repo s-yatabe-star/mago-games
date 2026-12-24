@@ -1,5 +1,5 @@
 /* まごのゲーム：一度ひらけば、ネットがなくても遊べるようにする */
-const V = 'mago-v8';                    /* ゲームを直したら数字を上げる */
+const V = 'mago-v9';                    /* ゲームを直したら数字を上げる */
 const GAMES = ['miru-town/', 'yumeiro/', 'dinowrecker/', 'bakuretsu/', 'pk/']; /* ゲームを足したらここに追加 */
 const CORE = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'quit.js', ...GAMES];
 

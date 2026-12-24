@@ -41,7 +41,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #pan .p0{background:#1f6fff8c}#pan .p1{background:#07142699}
 #pan button:active,#pan .pick{background:#d8ff3e99;border-color:var(--lime)}
 #pan .hint{background:#ffa200f2;border-color:#fff;box-shadow:0 0 0 2px #071426,0 0 22px 6px #ffb52e}
-#pan.lock button{pointer-events:none}#pan.shot button:not(.pick){opacity:.18}
+#pan.lock button{pointer-events:none}#pan.shot button{animation:none}
+#pan.shot button:not(.pick){opacity:.18}
 #msg{position:fixed;left:16px;right:16px;bottom:max(22px,env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}
 #ki{position:fixed;left:0;right:0;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 74px);display:flex;justify-content:center;gap:4px;pointer-events:none}#ki{align-items:center}#ki b{background:#071426e6;border-radius:5px;padding:3px 9px;font-size:15px}#ki svg{width:34px;height:34px;filter:drop-shadow(0 2px 3px #071426)}
 #pan button{touch-action:none;-webkit-touch-callout:none}
@@ -51,7 +52,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #cut div{width:120vw;margin-left:-10vw;padding:14px 12vw 18px;transform:rotate(-7deg);background:linear-gradient(90deg,#071426f2,#071426cc 70%,var(--h));border:solid var(--h);border-width:5px 0;animation:slash .3s cubic-bezier(.1,.9,.3,1)}
 #cut small{display:block;font-size:20px}#cut strong{display:block;font-size:clamp(26px,8vw,84px);font-weight:900;font-style:italic;line-height:1.15;color:var(--h);white-space:nowrap}
 @keyframes slash{from{transform:rotate(-7deg) translateX(110%)}}
-#pan.sp button{border-color:#ffe14d;animation:gl .7s infinite alternate}@keyframes gl{to{box-shadow:0 0 0 2px #071426,0 0 16px 4px #ffe14d}}
+#pan.sp:not(.shot) button{border-color:#ffe14d;animation:gl .7s infinite alternate}@keyframes gl{to{box-shadow:0 0 0 2px #071426,0 0 16px 4px #ffe14d}}
 #pan.fp .p0{background:#1f6fff47}#pan.fp .p1{background:#07142647}
 #say{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:10px 20px 10px 12px;border-radius:40px;background:var(--blue);font-size:19px;min-height:60px;max-width:460px;text-align:left}
 #say.k{background:#f07b00}#say svg{width:42px;height:42px;flex:none}
@@ -196,6 +197,12 @@ function buildPlayer(gk){
    for(const e of w){B.push(e[1]);W.push(e[0]/s)}}}
  return mesh({P,N,B,W,I});
 }
+// open goalkeeper glove (left hand seen from behind, fingers up, thumb towards -x)
+const GF=[[-.036,.098,.30,.098],[-.012,.108,.1,.112],[.013,.106,-.1,.106],[.036,.094,-.3,.086]],GT=[-.036,.04,.95,.092];
+function buildGlove(){const g=[S([-.026,.03,0],[-.03,.088,0],.027,.027),S([0,.025,0],[0,.09,0],.028,.027),S([.026,.03,0],[.03,.082,0],.027,.026),S([0,-.05,0],[0,.02,0],.041,.036)];
+ for(const [x,y,a,l] of [...GF,GT])g.push(S([x,y,0],[x-sin(a)*l,y+cos(a)*l,.012],.0155,.0135));g.forEach((p,i)=>p.k=i<4?.03:.009);
+ const m=nets((x,y,z)=>max(grp(g,x,y,z*1.25)*.85,-.055-y),[-.17,-.07,-.06],[.13,.26,.07],.0058),n=m.P.length/3;
+ return mesh({P:m.P,N:m.N,I:m.I,B:new Float32Array(n*4),W:Float32Array.from({length:n*4},(_,i)=>i%4?0:1)})}
 /* ---------- GL helpers ---------- */
 function mesh(o){const v=gl.createVertexArray();gl.bindVertexArray(v);
  const at=(l,a,n)=>{if(!a)return;gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,0,0)};
@@ -223,10 +230,17 @@ vec4 fin(vec3 c,float a){c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);return vec4(pow(c
 `;
 const pPl=prog(VS(1),LIT+`uniform vec3 cS,cT,cP,cK,cH,cN,cQ;uniform float pat;uniform float gk,cell,fp;uniform sampler2D num;
 float box(vec2 p,vec2 b){vec2 d=abs(p)-b;return max(d.x,d.y);}
-void main(){vec3 n=normalize(N),q=Q;float X=abs(q.x);if(fp>.5&&X<.385)discard;vec3 a=cS;float g=22.,s=.1,fold=0.;
+void main(){vec3 n=normalize(N),q=Q;float X=abs(q.x);if(fp>.5&&fp<1.5&&(X<.385||dot(vec2(X-.185,q.y-1.455),normalize(vec2(.35,-.415)))>.535))discard;vec3 a=cS;float g=22.,s=.1,fold=0.;
  vec2 ar=vec2(X-.185,q.y-1.455);vec2 ad=normalize(vec2(.35,-.415));float al=dot(ar,ad);bool arm=X>.2&&al>.1&&q.y>.8&&q.y>1.33-(X-.2)*1.35-.0;
  float sl=gk>.5?.51:.186;
- if(q.y>1.5&&X<.13){ // head
+ if(fp>1.5){ // glove
+  a=vec3(.93);s=.14;bool back=q.z<.004;
+  if(q.y<-.004){a=cT;if(q.y>-.016||q.y<-.044)a=vec3(.1,.11,.14);}
+  else if(back){float sm=9.;for(int i=0;i<4;i++){vec2 b=i==0?vec2(-.036,.098):i==1?vec2(-.012,.108):i==2?vec2(.013,.106):vec2(.036,.094);float an=i==0?.30:i==1?.1:i==2?-.1:-.3;vec2 dr=vec2(-sin(an),cos(an)),v=q.xy-b;float l=dot(v,dr),w=abs(dot(v,vec2(dr.y,-dr.x)));if(l>.008&&l<.09&&w<.0072)a=cT;if(l>.0&&w<.0165&&(abs(l-.036)<.0014||abs(l-.066)<.0014))a=vec3(.15);}
+   vec2 e=(q.xy-vec2(.0,.05))/vec2(.036,.03);float k=length(e);if(k<1.)a=k<.86?vec3(.1,.11,.14):cT;if(k<.86&&abs(e.x+e.y*.4)<.16)a=vec3(.95);}
+  else a=vec3(.8,.82,.86);
+  a*=.93+.14*n3(q*90.);
+ }else if(q.y>1.5&&X<.13){ // head
   float line=1.768-smoothstep(.07,-.02,q.z)*.075-smoothstep(-.02,-.09,q.z)*.055;
   float r=length(vec3(q.x/.086,(q.y-1.732)/.105,(q.z+.014)/.104));
   float hr=smoothstep(-.004,.003,q.y-line)*step(X,.0815);
@@ -312,7 +326,7 @@ const tAd=tex(2048,64,g=>{[['#0a3fd0','STADIUM CUP'],['#c8101e','PK BATTLE'],['#
 const SZ=2048,tSh=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tSh);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,SZ,SZ);
 for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
 const fSh=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fSh);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,tSh,0);gl.drawBuffers([gl.NONE]);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-const field=buildPlayer(0),keep=buildPlayer(1);
+const glove=buildGlove(),field=buildPlayer(0),keep=buildPlayer(1);
 const ld=nrm([-.55,.95,.62]),SM=mul(ortho(9.5,9.5,1,50),look([ld[0]*25,ld[1]*25,6.5+ld[2]*25],[0,0,6.5]));
 /* ---------- poses ---------- */
 const K={hp:0,sp:1,ch:2,hd:3,la:4,le:5,lh:6,ra:7,re:8,rh:9,ll:10,lk:11,lf:12,rl:13,rk:14,rf:15};
@@ -392,11 +406,11 @@ let gpn=0;const stock=()=>M&&M.sp?1:0,cur=()=>M.side=='kick'?SPN[spn%3]:GPN[gpn%
 let chg=null,fx=[],spn=0,shake=0;
 const puff=(p,v,l,z,c)=>{if(fx.length<150)fx.push({p:[...p],v,l,m:l,z,c})},rnd=k=>(random()-.5)*k;
 function panLock(l){$('pan').classList.toggle('lock',l)}
-function kiShow(){$('ki').hidden=!(mode=='aim'&&stock());const bc=M&&M.side=='save'?'#7fe3ff':'#ffe14d';$('ki').innerHTML=(stock()?'<b>ながおしで ひっさつ！</b>':'')+('<svg viewBox="0 0 24 24"><path d="M14 1 4 14h6l-2 9L20 9h-7z" fill="'+bc+'" stroke="#071426" stroke-width="1.500" stroke-linejoin="round"/></svg>').repeat(stock())}
+function kiShow(){$('ki').hidden=!(mode=='aim'&&stock());const bc=M&&M.side=='save'?'#7fe3ff':'#ffe14d';$('ki').innerHTML=(stock()?'<b>1びょう ながおしで ひっさつ！</b>':'')+('<svg viewBox="0 0 24 24"><path d="M14 1 4 14h6l-2 9L20 9h-7z" fill="'+bc+'" stroke="#071426" stroke-width="1.500" stroke-linejoin="round"/></svg>').repeat(stock())}
 function sfx(dt){shake=max(0,shake-dt*1.6);for(const f of fx){f.l-=dt;for(let i=0;i<3;i++)f.p[i]+=f.v[i]*dt;f.v[1]-=dt*.6}fx=fx.filter(f=>f.l>0);
  if(chg&&mode=='aim'){const o=chg.t;chg.t+=dt;const k=clamp(chg.t/1.1),b=$('pan').children[chg.i];b.classList.add('chg');b.style.setProperty('--c',k*100+'%');
   if(Math.floor(o*9)<Math.floor(chg.t*9)&&k<1)tone(180+k*500,220+k*600,.12,.16,'sawtooth');
-  if(o<1.1&&chg.t>=1.1){b.classList.add('full');[880,1320,1760].forEach((f,i)=>tone(f,f,.3,.16,'triangle',i*.07));speak('今だ！離して！');joy=1;shake=.4}
+  if(o<1.1&&chg.t>=1.1){b.classList.add('full');[880,1320,1760].forEach((f,i)=>tone(f,f,.3,.16,'triangle',i*.07));speak('今だ！指を離して！');joy=1;shake=.4}
   const c=cur(),b0=M.side=='kick'?A.b:A.bg;if(M.side=='save'){const h=HANDS.hand;if(random()<.8)puff([h[0]+rnd(.5),h[1]+rnd(.4),h[2]],[rnd(.3),.4+random()*.5,0],.45,.02+.03*k,c[random()<.4?2:1])}
   else if(random()<.7)puff([b0.x+rnd(1),.05,b0.z+rnd(.5)],[rnd(.3),1.5+random()*2,0],.7,.05+.08*k,c[random()<.4?2:1])}
  if(sh&&sh.sp&&!sh.gone&&T>TC&&T<TA+.05){const c=SPN[sh.sp-1],u=(T-TC)/TF;for(let i=0;i<3;i++){const a=u*30+i*2.09;puff([bp[0]+cos(a)*.28,bp[1]+sin(a)*.28,bp[2]+.1],[cos(a)*.7,sin(a)*.7,1.5],.45,.16,c[i?1:2])}puff(bp,[0,0,1],.35,.5,c[1])}}
@@ -409,22 +423,22 @@ function big(t,c){const b=$('big');b.hidden=true;if(!t)return;b.textContent=t;b.
 function board(){$('sb').textContent=M.b.filter(x=>x).length;$('sr').textContent=M.r.filter(x=>x).length;for(const [e,l] of [['pb',M.b],['pr',M.r]]){const s=l.length>5?l.slice(5*Math.floor((l.length-1)/5)):l;$(e).innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<s.length?s[i]?'o':'x':''}"></i>`).join('')}}
 function begin(lv){M={lv,me,op,sp:0,b:[],r:[],last:-1,n:0};$('fb').innerHTML=TM[me][1];$('fr').innerHTML=TM[op][1];$('title').hidden=$('end').hidden=true;$('tv').hidden=$('home').hidden=false;whistle();turn()}
 const wins=l=>l.filter(x=>x).length;let idle=0,nag=0;
-function turn(){idle=nag=0;board();mode='aim';T=0;M.side=M.b.length>M.r.length?'save':'kick';camK=M.side;sh=null;hit=[0,0,0,0];bp=[0,.11,11];br=[0,0];hintS=-1;hintT=0;fired={};big('');
+function turn(){idle=nag=0;M.sp=0;board();mode='aim';T=0;M.side=M.b.length>M.r.length?'save':'kick';camK=M.side;sh=null;hit=[0,0,0,0];bp=[0,.11,11];br=[0,0];hintS=-1;hintT=0;fired={};big('');
  const n=LV[M.lv].c*2;chg=null;fx=[];$('pan').hidden=false;$('pan').innerHTML=Array.from({length:n},(_,i)=>`<button class="p${(i%(n/2)+(i<n/2?0:1))%2}" data-i="${i}" aria-label="${pName(i)}"></button>`).join('');place();
- $('pan').className=M.side=='save'?'fp':'';if(M.side=='kick'){msg('kick','シュート！ マスを タッチ！',(M.n?`今、${wins(M.b)}対${wins(M.r)}。`:'さあ、始まるよ！')+'君がシュートする番だよ！'+(M.n?'好きな四角をタッチ！':'好きな四角をタッチしてね！')+(stock()?'ながーく押すと、必殺シュート！':''))}
+ $('pan').className=M.side=='save'?'fp':'';if(M.side=='kick'){msg('kick','シュート！ マスを タッチ！',(M.n?`今、${wins(M.b)}対${wins(M.r)}。`:'さあ、始まるよ！')+'君がシュートする番だよ！'+(M.n?'好きな四角をタッチ！':'好きな四角をタッチしてね！')+(stock()?'1秒、長押しすると、必殺シュート！':''))}
  else{panLock(true);M.aim=Math.floor(random()*n);const c=LV[M.lv].c;let g=M.aim;if(random()>LV[M.lv].true)g=random()<.5?(M.aim+c)%n:(M.aim%c?M.aim-1:M.aim+1);M.tell=g;msg('save','ひかった マスを とめろ！',M.n<2?'今度は、君がキーパーだよ！相手のシュートを止めてね！四角が光るから、よーく見ててね！':'次は、君がキーパーの番！ゴールを守って！光る四角を、よーく見てね！')}
  M.n++;M.sp=random()<SPCHANCE?1:0;$('pan').classList.toggle('sp',!!M.sp);if(M.sp)cutin();kiShow()}
 function cutin(){mode='cut';T=0;camK='cut';spn=Math.floor(random()*3);gpn=Math.floor(random()*3);const c=cur(),k=M.side=='kick';$('pan').hidden=true;$('msg').hidden=true;joy=1;shake=.5;
- $('cut').hidden=false;$('cut').style.setProperty('--h',c[3]);$('cut').innerHTML='<div><small>ひっさつ チャンス！</small><strong>'+c[0]+'</strong></div>';
+ $('cut').hidden=false;$('cut').style.setProperty('--h',c[3]);$('cut').innerHTML='<div><small>ひっさつ チャンス！</small><strong>'+c[0]+'</strong><small>マスを 1びょう ながおし！</small></div>';
  tone(110,880,.5,.25,'sawtooth');[880,1175,1568].forEach((f,i)=>tone(f,f,.35,.15,'triangle',.35+i*.08));nois(400,.5,.6,'lowpass');
- line=k?`必殺技チャンス！${c[4]}${c[0]}が使えるよ！四角を、ながーく押してね！`:`必殺技チャンス！${c[0]}で、ゴールを守れるよ！四角を、ながーく押してね！`;speak(line)}
+ line=k?`必殺技チャンス！${c[4]}${c[0]}が使えるよ！四角を、1秒、長押ししてね！「今だ」って聞こえたら、指を離してね！`:`必殺技チャンス！${c[0]}で、ゴールを守れるよ！四角が光ったあとに、1秒、長押ししてね！「今だ」って聞こえたら、指を離してね！`;speak(line)}
 function cutEnd(){mode='aim';T=0;camK=M.side;$('cut').hidden=true;$('pan').hidden=false;$('msg').hidden=false;place();kiShow();hintT=0}
 function hints(dt){if(mode!='aim')return;
  if(chg||talking())idle=0;else idle+=dt;
- if(M.side=='kick'){if(idle>7&&nag<4){nag++;speak('君のシュートの番だよ！四角をタッチしてね！'+(stock()?'ながーく押すと、必殺シュート！':''))}return}
+ if(M.side=='kick'){if(idle>7&&nag<4){nag++;speak('君のシュートの番だよ！四角をタッチしてね！'+(stock()?'1秒、長押しすると、必殺シュート！':''))}return}
  if(chg)return;hintT+=dt;if(hintS<0&&talking())hintT=min(hintT,.8);const f=LV[M.lv].f,b=[...$('pan').children],s=hintT-1.1,k=Math.floor(s/f);if(k==hintS)return;hintS=k;b.forEach(e=>e.classList.remove('hint'));
  if(k<0)return;if(k<4){let r;do r=Math.floor(random()*b.length);while(r==M.prev);M.prev=r;b[r].classList.add('hint');tone(700,700,.08,.12)}
- else if(k*f<4*f+.95){b[M.tell].classList.add('hint');if(k==4)tone(1200,1500,.35,.2)}else if($('pan').classList.contains('lock')){panLock(false);speak('さあ、最後に光った四角をタッチして止めて！'+(stock()?'ながーく押すと、必殺技！':''));idle=0}
+ else if(k*f<4*f+.95){b[M.tell].classList.add('hint');if(k==4)tone(1200,1500,.35,.2)}else if($('pan').classList.contains('lock')){panLock(false);speak('さあ、最後に光った四角をタッチして止めて！'+(stock()?'1秒、長押しすると、必殺技！':''));idle=0}
  if(s>4*f+2&&idle>5){hintT=0;hintS=-1;panLock(true);speak('もう一回光るよ！よーく見てね！')}}
 function pick(i,sp){if(mode!='aim'||$('pan').classList.contains('lock'))return;audio();const n=LV[M.lv].c*2,b=$('pan').children;for(const e of b)e.classList.remove('hint');b[i].classList.add('pick');$('pan').classList.add('lock','shot');
  let aim=i,gk;if(M.side=='kick'){gk=M.last>=0&&random()<LV[M.lv].dup?M.last:Math.floor(random()*n);M.last=i}else{aim=M.aim;gk=i}
@@ -446,17 +460,17 @@ let stp=0;
 function pickStep(n,quiet){stp=n;$('fl').hidden=n==2;$('vs').hidden=$('lv').hidden=n!=2;$('home').hidden=!n;const t=['きみの くにを えらんでね','あいての くにを えらんでね','マスの かずを えらんでね'][n];$('ask').textContent=t;
  if(n<2)$('fl').innerHTML=TM.map((m,i)=>`<button id="tm${i}" data-t="${i}" ${n&&i==me?'disabled':''}>${m[1]}${m[0]}</button>`).join('');else $('vs').innerHTML=TM[me][1]+'<span>VS</span>'+TM[op][1];return line=['君の国を選んでね。旗をタッチしてね。','今度は、相手の国を選んでね。','四角の数を選んでね。左が、やさしい。真ん中が、ふつう。右が、難しいよ。'][n]}
 /* ---------- goalkeeper view: camera on the goal line looking at the kicker ---------- */
-const FE=[0,1.55,.1],fpF=()=>W/H<.8?.74:.6,HANDS={m:keep,o:kit.bg,fp:1,M:[],flat:new Float32Array(256),hand:[0,0,0]};
+const FE=[0,1.55,.1],fpF=()=>W/H<.8?.74:.6,HANDS={m:keep,o:kit.bg,fp:1,gl:[new Float32Array(256),new Float32Array(256)],M:[],flat:new Float32Array(256),hand:[0,0,0]};
 const fpRect=()=>{const w=innerWidth,h=innerHeight,p=w/h<.8,gw=p?w*.94:min(w*.6,h*1.2),gh=p?min(gw*.58,h*.36):h*.48;return [(w-gw)/2,h*.5-gh/2,gw,gh]};
 const fpN=i=>{const c=LV[M.lv].c,[x,y,w,h]=fpRect();return [(x+w*(c-.5-i%c)/c)/innerWidth*2-1,1-(y+h*(i<c?.25:.75))/innerHeight*2]};
 const fpW=(n,d)=>{const t=Math.tan(fpF()/2);return [FE[0]-n[0]*t*W/H*d,FE[1]+n[1]*t*d,FE[2]+d]}; // looking along +z, so screen right is -x
 // matrix that scales around the wrist: s everywhere, plus k along the forearm
 const arm=(sg,s,k)=>{const w=sg>0?J.wr:mir(J.wr),e=sg>0?J.el:mir(J.el),d=nrm(sub(w,e)),m=new Float32Array(16);for(let c=0;c<3;c++)for(let r=0;r<3;r++)m[c*4+r]=(r==c?s:0)+k*d[r]*d[c];for(let r=0;r<3;r++)m[12+r]=w[r]-m[r]*w[0]-m[4+r]*w[1]-m[8+r]*w[2];m[15]=1;return m};
 const zero=p=>{const m=new Float32Array(16);m[12]=p[0];m[13]=p[1];m[14]=p[2];m[15]=1;return m};
-function hands(){const hw=Math.tan(fpF()/2)*W/H,k=chg?ss(0,1,chg.t):0,x=min(.44,.4/hw/1.5),b=sin(tm*4)*.012,at=sh?ss(TC-.03,TA-.06,T):0,back=sh&&!sh.ok?ss(TA+.1,TA+.6,T):0;let L=fpW([-x*(1-.45*k),-.66+.42*k+b],1.5),R=fpW([x*(1-.45*k),-.66+.42*k-b],1.5);
+function hands(){const hw=Math.tan(fpF()/2)*W/H,k=chg?ss(0,1,chg.t):0,x=min(.5,.42/hw/1.5),b=sin(tm*4)*.012,y0=W/H<.8?-.57:-.74,at=sh?ss(TC-.03,TA-.06,T):0,back=sh&&!sh.ok?ss(TA+.1,TA+.6,T):0;let L=fpW([-x*(1-.45*k),y0+.36*k+b],1.5),R=fpW([x*(1-.45*k),y0+.36*k-b],1.5);
  if(sh&&at){const n=fpN(sh.gk),c=fpW(back?[mix(n[0],0,back),mix(n[1],-.35,back)]:n,2.2);L=L3(L,[c[0]+.125,c[1]-.06,c[2]],at);R=L3(R,[c[0]-.125,c[1]-.03,c[2]],at)}
  for(let i=0;i<16;i++)HANDS.M[i]=zero([0,7,-4]);
- for(const [p,sg,o] of [[L,1,4],[R,-1,7]]){const m=mul(tr(...p),mul(rot(0,0,sg*(2.56+.22*at)),tr(-sg*.62,-.94,-.01)));HANDS.M[o]=zero(pt(m,sg>0?J.el:mir(J.el)));HANDS.M[o+1]=mul(m,arm(sg,1.15,3.2));HANDS.M[o]=zero(pt(HANDS.M[o+1],sg>0?J.el:mir(J.el)));HANDS.M[o+2]=mul(m,arm(sg,1.45,0))}
+ for(const [p,sg,o] of [[L,1,4],[R,-1,7]]){const m=mul(tr(...p),mul(rot(0,0,sg*(2.56+.22*at)),tr(-sg*.62,-.94,-.01)));HANDS.M[o]=zero(pt(m,sg>0?J.el:mir(J.el)));HANDS.M[o+1]=mul(m,arm(sg,1.15,3.2));HANDS.M[o]=zero(pt(HANDS.M[o+1],sg>0?J.el:mir(J.el)));HANDS.M[o+2]=m;const wp=pt(m,sg>0?J.wr:mir(J.wr)),G=mul(tr(...wp),mul(rot(0,0,sg*(2.56+.22*at-2.437)*.6),new Float32Array([1.12*sg,0,0,0,0,1.12,0,0,0,0,1.12,0,0,0,0,1])));HANDS.gl[sg>0?0:1].set(G)}
  HANDS.M.forEach((m,i)=>HANDS.flat.set(m,i*16));HANDS.hand=L3(L,R,.5);return HANDS}
 /* ---------- animate ---------- */
 function anim(dt){tm+=dt;T+=dt*(sh&&sh.gs?(T<TC?1:T<TA?.42:T<TA+.12?.2:1):sh&&sh.sp?(T<TC-.4?1:T<TC+.02?.28:T<TA?.24:1):1);joy=max(0,joy-dt*.3);
@@ -468,7 +482,7 @@ function anim(dt){tm+=dt;T+=dt*(sh&&sh.gs?(T<TC?1:T<TA?.42:T<TA+.12?.2:1):sh&&sh
  if(mode=='title'){Object.assign(A.b,{x:-.42,z:13.2,ry:.28,pose:idle});Object.assign(A.bg,{x:.5,z:12.75,ry:-.25,pose:idle});bp=[.02,.11,13.7];return [A.b,A.bg]}
  if(mode=='end'){const w=M.win;for(const [a,x,z] of [[A.b,-.5,12.9],[A.bg,.5,12.6]]){const j=abs(sin(tm*4.5+x));Object.assign(a,{x,z,ry:-x*.4,pose:w?bl(WIN,IDLE,.12*j):bl(SAD,IDLE,.1+br1),air:w?j*.28:0})}bp=[1.4,.11,13];if(w)joy=1;return [A.b,A.bg]}
  // kicker
- if(mode=='cut'&&T>2.6&&(!talking()||T>9))cutEnd();
+ if(mode=='cut'&&T>2.6&&(!talking()||T>16))cutEnd();
  const am=mode=='aim'||mode=='cut',t=am?0:T,sx=-.78,sz=13.75,px=-.17,pz=11.28,ang=Math.atan2(px-sx,pz-sz);
  if(am){const k=mode=='cut'?1:chg&&M.side=='kick'?ss(0,.4,chg.t):0;Object.assign(kick,{x:sx+(k>.9?rnd(.012):0),z:sz,ry:PI-.35,pose:bl(idle,READY,k*.8)})}
  else{const rt=clamp((t-.12)/(TC-.12)),e=rt*rt*.35+rt*.65,q=clamp((t-TC)/.5);kick.x=mix(sx,px,e)+.12*q;kick.z=mix(sz,pz,e)-.45*ss(0,1,q);kick.ry=mix(ang,PI,ss(.55,1,rt));
@@ -535,7 +549,7 @@ function render(vis){
  u=base(pSh[0],SM);draw(posts);gl.uniformMatrix4fv(u.M,false,bm);draw(ball);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.clearColor(.045,.085,.17,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.bindTexture(gl.TEXTURE_2D,tSh);
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tNum);
- u=base(pPl);for(const a of vis){const o=a.o;gl.uniform1f(u.pat,o.pat||0);for(const k of ['cS','cT','cP','cK','cH','cN','cQ'])gl.uniform3fv(u[k],o[k]);gl.uniform1f(u.gk,o.gk||0);gl.uniform1f(u.cell,o.cell);gl.uniform1f(u.fp,a.fp||0);gl.uniformMatrix4fv(u.BN,false,a.flat);draw(a.m)}
+ u=base(pPl);for(const a of vis){const o=a.o;gl.uniform1f(u.pat,o.pat||0);for(const k of ['cS','cT','cP','cK','cH','cN','cQ'])gl.uniform3fv(u[k],o[k]);gl.uniform1f(u.gk,o.gk||0);gl.uniform1f(u.cell,o.cell);gl.uniform1f(u.fp,a.fp||0);gl.uniformMatrix4fv(u.BN,false,a.flat);draw(a.m);if(a.fp){gl.uniform1f(u.fp,2);for(const g of a.gl){gl.uniformMatrix4fv(u.BN,false,g);draw(glove)}}}
  u=base(pPi);const B=[...vis.map(a=>[a.M[0][12]+a.M[0][4]*.96+a.M[0][8]*0,pt(a.M[0],J.hp)[2],.12,.55*clamp(1.4-pt(a.M[0],J.hp)[1])]),[bp[0],bp[2],.012,.7*clamp(1-bp[1]*2)]].slice(-3);vis.forEach((a,i)=>{if(B[i])B[i][0]=pt(a.M[0],J.hp)[0]});while(B.length<3)B.push([0,0,1,0]);gl.uniform4fv(u.bl,B.flat());draw(pitch);
  u=base(pCr);gl.uniform1f(u.joy,joy);gl.uniform3fv(u.cA,A.b.o.cT);gl.uniform3fv(u.cB,A.r.o.cT);draw(crowd);
  u=base(pMi);const mi=(k,c,m,M4)=>{gl.uniform1i(u.kind,k);gl.uniform4f(u.col,...c);gl.uniformMatrix4fv(u.M,false,M4||ID);draw(m)};
